@@ -54,17 +54,15 @@ def print_report(filesystems: list[dict]) -> None:
         key=lambda fs: ((fs.get("region") or {}).get("name", ""), fs.get("name", "")),
     )
 
-    headers = ["NAME", "ID", "REGION", "MOUNT POINT", "USED", "IN USE", "CREATED"]
+    headers = ["NAME", "REGION", "MOUNT POINT", "USED", "IN USE"]
     table = []
     for fs in filesystems:
         table.append([
             fs.get("name", ""),
-            fs.get("id", ""),
             (fs.get("region") or {}).get("name", ""),
             fs.get("mount_point", ""),
             human_bytes(fs.get("bytes_used")),
             "yes" if fs.get("is_in_use") else "no",
-            (fs.get("created") or "")[:19].replace("T", " "),
         ])
 
     widths = [max(len(str(x)) for x in col) for col in zip(headers, *table)]
