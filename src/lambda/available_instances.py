@@ -14,6 +14,7 @@ Usage:
 import argparse
 import os
 import sys
+from itertools import groupby
 
 import requests
 from dotenv import load_dotenv
@@ -53,7 +54,6 @@ def available_rows(data: dict, max_price: float) -> list[dict]:
                 "gpus": specs.get("gpus", ""),
                 "vcpus": specs.get("vcpus", ""),
                 "memory_gib": specs.get("memory_gib", ""),
-                "storage_gib": specs.get("storage_gib", ""),
                 "region": region.get("name", ""),
                 "region_desc": region.get("description", ""),
                 "price_cents": price,
@@ -67,20 +67,31 @@ def print_report(rows: list[dict], max_price: float) -> None:
         print(f"No instances with available capacity at or under ${max_price:.2f}/hr.")
         return
 
-    headers = ["INSTANCE", "GPU", "GPUS", "VCPUS", "RAM (GiB)", "DISK (GiB)",
-               "REGION", "LOCATION", "PRICE/HR"]
-    table = [
-        [r["instance"], r["gpu"], r["gpus"], r["vcpus"], r["memory_gib"],
-         r["storage_gib"], r["region"], r["region_desc"], f"${r['price_cents'] / 100:.2f}"]
-        for r in rows
-    ]
-    widths = [max(len(str(x)) for x in col) for col in zip(headers, *table)]
+    headers = ["INSTANCE", "GPU", "GPUS", "VCPUS", "RAM (GiB)", "PRICE/HR"]
+
+    def cells(r: dict) -> list:
+        return [r["instance"], r["gpu"], r["gpus"], r["vcpus"], r["memory_gib"],
+                f"${r['price_cents'] / 100:.2f}"]
+
+    # Widths are computed over all rows so columns line up across region groups.
+    widths = [max(len(str(x)) for x in col)
+              for col in zip(headers, *(cells(r) for r in rows))]
     fmt = "  ".join(f"{{:<{w}}}" for w in widths)
 
     print(fmt.format(*headers))
     print(fmt.format(*["-" * w for w in widths]))
-    for row in table:
-        print(fmt.format(*row))
+
+    # Rows are already sorted by region, so groupby yields one group per region.
+    is_first_time = True
+    for (region, region_desc), group in groupby(
+        rows, key=lambda r: (r["region"], r["region_desc"])
+    ):
+        if not is_first_time:
+            print()
+        is_first_time = False
+        print(f"{region} ({region_desc})" if region_desc else f"\n{region}")
+        for r in group:
+            print(fmt.format(*cells(r)))
 
     n_types = len({r["instance"] for r in rows})
     print(f"\n{n_types} instance type(s) across {len(rows)} region slot(s) "
