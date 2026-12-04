@@ -3,8 +3,7 @@
 List your Lambda Cloud (lambda.ai) instances.
 
 Setup:
-    pip install requests
-    export LAMBDA_API_KEY="secret_..."   # create one at https://cloud.lambda.ai/api-keys
+    LAMBDA_API_KEY must be set in ~/.env (or the environment).
 
 Usage:
     python lambda_instances.py               # all instances
