@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""
+Launch a new instance on Lambda Cloud (lambda.ai).
+
+By default it attaches the file system named "av-*<region>" in the chosen
+region, uses the SSH key "Mac", and does not create or attach a firewall
+ruleset.
+
+Setup:
+    LAMBDA_API_KEY must be set in ~/.env (or the environment).
+
+Usage:
+    python create_instance.py                       # all defaults
+    python create_instance.py --dry-run             # show the request, launch nothing
+    python create_instance.py -t gpu_1x_a100 -r us-east-1 --wait
+    python create_instance.py --no-filesystem
+"""
+
+import argparse
+from logging import log
+import os
+import subprocess
+import sys
+import time
+
+import requests
+from dotenv import load_dotenv
+import datetime
+
+BASE_URL = "https://cloud.lambda.ai/api/v1"
+
+DEFAULT_INSTANCE_TYPE = "gpu_1x_rtx6000"
+DEFAULT_REGION = "us-south-2"
+DEFAULT_IMAGE = "Lambda Stack 24.04"
+DEFAULT_SSH_KEY = "Mac"
+FILESYSTEM_PREFIX = "av-"
+
+def notify(title, text):
+    """Notification to MacOS. Uses AppleScript to display a notification."""
+    subprocess.run(["osascript", "-e", f'display notification "{text}" with title "{title}"'])
+
+
+def timeToStr(startTime, endTime):
+    elapsed_seconds = (endTime - startTime).total_seconds()
+    minutes, seconds = divmod(int(elapsed_seconds), 60)
+    hours, minutes = divmod(minutes, 60)
+
+    match (hours, minutes, seconds):
+        case (0, 0, seconds):
+            return f"{seconds}s"
+        case (0, minutes, seconds):
+            return f"{minutes}m {seconds}s"
+        case (hours, minutes, seconds):
+            return f"{hours}h {minutes}m {seconds}s"
+
+        
+def api(method: str, path: str, api_key: str, **kwargs):
+    resp = requests.request(
+        method,
+        f"{BASE_URL}{path}",
+        headers={"Authorization": f"Bearer {api_key}", "Accept": "application/json"},
+        timeout=60,
+        **kwargs,
+    )
+    if resp.status_code != 200:
+        try:
+            err = resp.json().get("error", {})
+            msg = f"{err.get('code', '')}: {err.get('message', resp.text)}"
+            if err.get("suggestion"):
+                msg += f" ({err['suggestion']})"
+        except ValueError:
+            msg = resp.text
+        raise RuntimeError(f"HTTP {resp.status_code} on {path} - {msg}")
+    return resp.json().get("data", {})
+
+
+def resolve_image_family(api_key: str, image_name: str, region: str) -> str:
+    """Map an image display name (e.g. "Lambda Stack 24.04") to its family id.
+
+    Launching by family lets Lambda pick the right build (x86_64 / arm64)
+    for the instance type.
+    """
+    images = api("GET", "/images", api_key)
+    in_region = [i for i in images if (i.get("region") or {}).get("name") == region]
+    for img in in_region:
+        if img.get("name") == image_name or img.get("family") == image_name:
+            return img["family"]
+    names = sorted({i.get("name", "") for i in in_region})
+    raise RuntimeError(
+        f"Image '{image_name}' not found in {region}. Available: {', '.join(names) or 'none'}"
+    )
+
+
+def resolve_filesystem(api_key: str, region: str) -> str:
+    """Find the file system in `region` named FILESYSTEM_PREFIX...<region>."""
+    filesystems = api("GET", "/file-systems", api_key)
+    matches = [
+        fs["name"]
+        for fs in filesystems
+        if fs.get("name", "").startswith(FILESYSTEM_PREFIX)
+        and fs.get("name", "").endswith(region)
+        and (fs.get("region") or {}).get("name") == region
+    ]
+    if not matches:
+        raise RuntimeError(
+            f"No file system named '{FILESYSTEM_PREFIX}*{region}' in {region}. "
+            "Use --filesystem NAME or --no-filesystem."
+        )
+    if len(matches) > 1:
+        raise RuntimeError(
+            f"More than one file system matches: {', '.join(matches)}. Use --filesystem NAME."
+        )
+    return matches[0]
+
+
+def wait_until_active(api_key: str, instance_id: str, timeout_s: int = 900) -> dict:
+    deadline = time.monotonic() + timeout_s
+    while True:
+        inst = api("GET", f"/instances/{instance_id}", api_key)
+        status = inst.get("status")
+        print(f"  status: {status}", flush=True)
+        if status == "active" and inst.get("ip"):
+            return inst
+        if status in ("terminated", "terminating", "unhealthy"):
+            raise RuntimeError(f"Instance {instance_id} entered status '{status}'.")
+        if time.monotonic() > deadline:
+            raise RuntimeError(f"Timed out after {timeout_s}s waiting for {instance_id}.")
+        time.sleep(15)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Launch a Lambda Cloud instance.")
+    parser.add_argument("-t", "--instance-type", default=DEFAULT_INSTANCE_TYPE,
+                        help=f"Instance type (default: {DEFAULT_INSTANCE_TYPE})")
+    parser.add_argument("-r", "--region", default=DEFAULT_REGION,
+                        help=f"Region (default: {DEFAULT_REGION})")
+    parser.add_argument("-i", "--image", default=DEFAULT_IMAGE,
+                        help=f"Base image name or family (default: '{DEFAULT_IMAGE}')")
+    parser.add_argument("-k", "--ssh-key", default=DEFAULT_SSH_KEY,
+                        help=f"SSH key name (default: {DEFAULT_SSH_KEY})")
+    parser.add_argument("-n", "--name", default=None, help="Instance name (optional)")
+    fs = parser.add_mutually_exclusive_group()
+    fs.add_argument("-f", "--filesystem", default=None,
+                    help=f"File system to attach (default: {FILESYSTEM_PREFIX}*<region>)")
+    fs.add_argument("--no-filesystem", action="store_true", help="Do not attach a file system")
+    parser.add_argument("--wait", action="store_true",
+                        help="Wait until the instance is active and print its IP")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Print the launch request without launching")
+    args = parser.parse_args()
+
+    # Assign name if not provided
+    if not args.name:
+        args.name = f"av_{args.instance_type}"
+
+    # python-dotenv does not expand "~", so expand it explicitly.
+    load_dotenv(os.path.expanduser("~/.env"))
+    api_key = os.getenv("LAMBDA_API_KEY")
+    if not api_key:
+        sys.exit("LAMBDA_API_KEY not found in ~/.env or the environment.")
+
+    try:
+        family = resolve_image_family(api_key, args.image, args.region)
+        if args.no_filesystem:
+            filesystem = None
+        else:
+            filesystem = args.filesystem or resolve_filesystem(api_key, args.region)
+    except (requests.RequestException, RuntimeError) as e:
+        sys.exit(f"Error: {e}")
+
+    # No "firewall_rulesets" key: no ruleset is created or attached.
+    payload = {
+        "region_name": args.region,
+        "instance_type_name": args.instance_type,
+        "ssh_key_names": [args.ssh_key],
+        "image": {"family": family},
+    }
+    if filesystem:
+        payload["file_system_names"] = [filesystem]
+    if args.name:
+        payload["name"] = args.name
+
+    print("Launch request:")
+    print(f"  instance type: {args.instance_type}")
+    print(f"  region:        {args.region}")
+    print(f"  image:         {args.image} (family: {family})")
+    print(f"  ssh key:       {args.ssh_key}")
+    print(f"  file system:   {filesystem or '-'}")
+    print(f"  name:          {args.name or '-'}")
+    launched_at = datetime.datetime.today()
+
+    if args.dry_run:
+        print("\nDry run - nothing launched.")
+        return
+
+    try:
+        result = api("POST", "/instance-operations/launch", api_key, json=payload)
+    except (requests.RequestException, RuntimeError) as e:
+        sys.exit(f"Error launching instance: {e}")
+
+    ids = result.get("instance_ids", [])
+    print(f"\nLaunched {len(ids)} instance(s): {', '.join(ids)}")
+
+    if args.wait:
+        for instance_id in ids:
+            print(f"\nWaiting for {instance_id} ...")
+            try:
+                inst = wait_until_active(api_key, instance_id)
+            except (requests.RequestException, RuntimeError) as e:
+                sys.exit(f"Error: {e}")
+            msg = f"Took {timeToStr(launched_at, datetime.datetime.today())} to launch."
+            notify("Instance ready", msg)
+            print(msg)
+            print(f"Ready: ssh ubuntu@{inst['ip']}")
+
+
+if __name__ == "__main__":
+    main()
