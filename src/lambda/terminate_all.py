@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --project /Users/sahibaulakh/projects/lambda
+
 """
 Terminate ALL active instances on Lambda Cloud (lambda.ai).
 

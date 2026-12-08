@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --project /Users/sahibaulakh/projects/lambda
+
 """
 List your Lambda Cloud (lambda.ai) instances.
 

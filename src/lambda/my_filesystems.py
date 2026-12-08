@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --project /Users/sahibaulakh/projects/lambda
+
 """
 List the persistent file systems in your Lambda Cloud (lambda.ai) account.
 

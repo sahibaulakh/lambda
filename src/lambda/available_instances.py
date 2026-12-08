@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --project /Users/sahibaulakh/projects/lambda
+
 """
 List Lambda Cloud (lambda.ai) instance types that currently have capacity,
 filtered by a maximum price per hour.
