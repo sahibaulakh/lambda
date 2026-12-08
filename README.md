@@ -7,7 +7,8 @@
 |`src/lambda/available_instances.py`  | List all instances available below a certain price/hour|
 |`src/lambda/lambda_terminate_all.py` | Terminate all active instances.                        |
 |`src/lambda/my_instances.py`         | List instances that I have allocated.                  |
-|`src/lambda/my_filesystems.py`.      | List active filesystems that I am paying for.          |        
+|`src/lambda/my_filesystems.py`       | List active filesystems that I am paying for.          |        
+|`src/lambda/create_instance.py`      | Create a new instance on lambda.com.                   |
 
 
 
