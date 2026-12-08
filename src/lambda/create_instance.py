@@ -26,6 +26,10 @@ import time
 
 import requests
 from dotenv import load_dotenv
+from rich.console import Console
+from rich.markup import escape
+from rich.progress import BarColumn, Progress, TextColumn
+from rich.table import Table
 import datetime
 
 BASE_URL = "https://cloud.lambda.ai/api/v1"
@@ -115,18 +119,26 @@ def resolve_filesystem(api_key: str, region: str) -> str:
 
 
 def wait_until_active(api_key: str, instance_id: str, timeout_s: int = 900) -> dict:
-    deadline = time.monotonic() + timeout_s
-    while True:
-        inst = api("GET", f"/instances/{instance_id}", api_key)
-        status = inst.get("status")
-        print(f"  status: {status}", flush=True)
-        if status == "active" and inst.get("ip"):
-            return inst
-        if status in ("terminated", "terminating", "unhealthy"):
-            raise RuntimeError(f"Instance {instance_id} entered status '{status}'.")
-        if time.monotonic() > deadline:
-            raise RuntimeError(f"Timed out after {timeout_s}s waiting for {instance_id}.")
-        time.sleep(15)
+    start = time.monotonic()
+    progress = Progress(
+        TextColumn("  status: [bold]{task.fields[status]}[/bold]"),
+        BarColumn(),
+        TextColumn("{task.completed:.0f}/{task.total:.0f}s"),
+    )
+    with progress:
+        task = progress.add_task("wait", total=timeout_s, status="...")
+        while True:
+            inst = api("GET", f"/instances/{instance_id}", api_key)
+            status = inst.get("status")
+            elapsed = time.monotonic() - start
+            progress.update(task, completed=min(elapsed, timeout_s), status=status)
+            if status == "active" and inst.get("ip"):
+                return inst
+            if status in ("terminated", "terminating", "unhealthy"):
+                raise RuntimeError(f"Instance {instance_id} entered status '{status}'.")
+            if elapsed > timeout_s:
+                raise RuntimeError(f"Timed out after {timeout_s}s waiting for {instance_id}.")
+            time.sleep(15)
 
 
 def main() -> None:
@@ -181,13 +193,16 @@ def main() -> None:
     if args.name:
         payload["name"] = args.name
 
-    print("Launch request:")
-    print(f"  instance type: {args.instance_type}")
-    print(f"  region:        {args.region}")
-    print(f"  image:         {args.image} (family: {family})")
-    print(f"  ssh key:       {args.ssh_key}")
-    print(f"  file system:   {filesystem or '-'}")
-    print(f"  name:          {args.name or '-'}")
+    table = Table(title="Launch request", show_header=False, title_justify="left")
+    table.add_column("Field", style="bold cyan", no_wrap=True)
+    table.add_column("Value", overflow="fold")
+    table.add_row("Instance type", escape(args.instance_type))
+    table.add_row("Region", f"[bold magenta]{escape(args.region)}[/bold magenta]")
+    table.add_row("Image", f"{escape(args.image)} [dim](family: {escape(family)})[/dim]")
+    table.add_row("SSH key", escape(args.ssh_key))
+    table.add_row("File system", escape(filesystem) if filesystem else "[dim]-[/dim]")
+    table.add_row("Name", escape(args.name) if args.name else "[dim]-[/dim]")
+    Console().print(table)
     launched_at = datetime.datetime.today()
 
     if args.dry_run:

@@ -19,6 +19,9 @@ import sys
 
 import requests
 from dotenv import load_dotenv
+from rich.console import Console
+from rich.markup import escape
+from rich.table import Table
 
 API_URL = "https://cloud.lambda.ai/api/v1/instances"
 
@@ -39,37 +42,55 @@ def list_instances(api_key: str) -> list[dict]:
     return resp.json().get("data", [])
 
 
+STATUS_STYLES = {
+    "active": "green",
+    "booting": "yellow",
+    "unhealthy": "bold red",
+    "terminating": "red",
+    "terminated": "dim",
+}
+
+
 def print_table(instances: list[dict]) -> None:
+    console = Console()
     if not instances:
-        print("No instances found.")
+        console.print("[yellow]No instances found.[/yellow]")
         return
 
-    rows = []
-    total_cents = 0
+    total_cents = sum(
+        (inst.get("instance_type") or {}).get("price_cents_per_hour") or 0
+        for inst in instances
+        if inst.get("status") == "active"
+    )
+
+    table = Table(
+        title="Lambda Cloud instances",
+        caption=f"{len(instances)} instance(s). Active spend: ${total_cents / 100:.2f}/hr",
+        header_style="bold cyan",
+        row_styles=["", "dim"],
+    )
+    table.add_column("ID", overflow="fold")
+    table.add_column("Status", no_wrap=True)
+    table.add_column("Type", no_wrap=True)
+    table.add_column("Region", style="bold magenta", no_wrap=True)
+    table.add_column("IP", no_wrap=True)
+    table.add_column("Price", justify="right", style="green", no_wrap=True)
+
     for inst in instances:
         itype = inst.get("instance_type") or {}
         price = itype.get("price_cents_per_hour") or 0
-        if inst.get("status") == "active":
-            total_cents += price
-        rows.append([
-            inst.get("id", ""),
-            inst.get("name") or "-",
-            inst.get("status", ""),
-            itype.get("name", ""),
-            (inst.get("region") or {}).get("name", ""),
-            inst.get("ip") or "-",
+        status = str(inst.get("status", ""))
+        style = STATUS_STYLES.get(status, "")
+        table.add_row(
+            escape(str(inst.get("id", ""))),
+            f"[{style}]{escape(status)}[/{style}]" if style else escape(status),
+            escape(str(itype.get("name", ""))),
+            escape(str((inst.get("region") or {}).get("name", ""))),
+            escape(str(inst.get("ip") or "-")),
             f"${price / 100:.2f}/hr",
-        ])
+        )
 
-    headers = ["ID", "NAME", "STATUS", "TYPE", "REGION", "IP", "PRICE"]
-    widths = [max(len(str(x)) for x in col) for col in zip(headers, *rows)]
-    fmt = "  ".join(f"{{:<{w}}}" for w in widths)
-
-    print(fmt.format(*headers))
-    print(fmt.format(*["-" * w for w in widths]))
-    for row in rows:
-        print(fmt.format(*row))
-    print(f"\n{len(instances)} instance(s). Active spend: ${total_cents / 100:.2f}/hr")
+    console.print(table)
 
 
 def main() -> None:

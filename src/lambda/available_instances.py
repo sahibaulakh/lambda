@@ -19,6 +19,9 @@ from itertools import groupby
 
 import requests
 from dotenv import load_dotenv
+from rich.console import Console
+from rich.markup import escape
+from rich.table import Table
 
 API_URL = "https://cloud.lambda.ai/api/v1/instance-types"
 
@@ -64,39 +67,51 @@ def available_rows(data: dict, max_price: float) -> list[dict]:
 
 
 def print_report(rows: list[dict], max_price: float) -> None:
+    console = Console()
     if not rows:
-        print(f"No instances with available capacity at or under ${max_price:.2f}/hr.")
+        console.print(
+            f"[yellow]No instances with available capacity at or under "
+            f"${max_price:.2f}/hr.[/yellow]"
+        )
         return
 
-    headers = ["INSTANCE", "GPU", "GPUS", "VCPUS", "RAM (GiB)", "PRICE/HR"]
-
-    def cells(r: dict) -> list:
-        return [r["instance"], r["gpu"], r["gpus"], r["vcpus"], r["memory_gib"],
-                f"${r['price_cents'] / 100:.2f}"]
-
-    # Widths are computed over all rows so columns line up across region groups.
-    widths = [max(len(str(x)) for x in col)
-              for col in zip(headers, *(cells(r) for r in rows))]
-    fmt = "  ".join(f"{{:<{w}}}" for w in widths)
-
-    print(fmt.format(*headers))
-    print(fmt.format(*["-" * w for w in widths]))
+    n_types = len({r["instance"] for r in rows})
+    table = Table(
+        title=f"Lambda Cloud instances available at or under ${max_price:.2f}/hr",
+        caption=f"{n_types} instance type(s) across {len(rows)} region slot(s)",
+        header_style="bold cyan",
+        row_styles=["", "dim"],
+    )
+    table.add_column("Region", style="bold magenta")
+    table.add_column("Instance", style="bold", overflow="fold")
+    table.add_column("GPU", min_width=10)
+    table.add_column("GPUs", justify="right", no_wrap=True)
+    table.add_column("vCPUs", justify="right", no_wrap=True)
+    table.add_column("RAM (GiB)", justify="right", no_wrap=True)
+    table.add_column("Price/hr", justify="right", style="green", no_wrap=True)
 
     # Rows are already sorted by region, so groupby yields one group per region.
-    is_first_time = True
-    for (region, region_desc), group in groupby(
-        rows, key=lambda r: (r["region"], r["region_desc"])
+    # The region label appears only on its first row, with a rule between regions.
+    for i, ((region, region_desc), group) in enumerate(
+        groupby(rows, key=lambda r: (r["region"], r["region_desc"]))
     ):
-        if not is_first_time:
-            print()
-        is_first_time = False
-        print(f"{region} ({region_desc})" if region_desc else f"\n{region}")
-        for r in group:
-            print(fmt.format(*cells(r)))
+        if i:
+            table.add_section()
+        label = escape(region)
+        if region_desc:
+            label += f"\n[dim]{escape(region_desc)}[/dim]"
+        for j, r in enumerate(group):
+            table.add_row(
+                label if j == 0 else "",
+                escape(str(r["instance"])),
+                escape(str(r["gpu"])),
+                str(r["gpus"]),
+                str(r["vcpus"]),
+                str(r["memory_gib"]),
+                f"${r['price_cents'] / 100:.2f}",
+            )
 
-    n_types = len({r["instance"] for r in rows})
-    print(f"\n{n_types} instance type(s) across {len(rows)} region slot(s) "
-          f"at or under ${max_price:.2f}/hr.")
+    console.print(table)
 
 
 def main() -> None:

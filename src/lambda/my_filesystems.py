@@ -15,6 +15,9 @@ import sys
 
 import requests
 from dotenv import load_dotenv
+from rich.console import Console
+from rich.markup import escape
+from rich.table import Table
 
 API_URL = "https://cloud.lambda.ai/api/v1/file-systems"
 
@@ -46,36 +49,39 @@ def human_bytes(n) -> str:
 
 
 def print_report(filesystems: list[dict]) -> None:
+    console = Console()
     if not filesystems:
-        print("No file systems found.")
+        console.print("[yellow]No file systems found.[/yellow]")
         return
 
-    filesystems = sorted(
-        filesystems,
-        key=lambda fs: ((fs.get("region") or {}).get("name", ""), fs.get("name", "")),
+    def region_of(fs: dict) -> str:
+        return (fs.get("region") or {}).get("name", "")
+
+    filesystems = sorted(filesystems, key=lambda fs: (region_of(fs), fs.get("name", "")))
+    n_regions = len({region_of(fs) for fs in filesystems})
+
+    table = Table(
+        title="Lambda Cloud file systems",
+        caption=f"{len(filesystems)} file system(s) across {n_regions} region(s)",
+        header_style="bold cyan",
+        row_styles=["", "dim"],
     )
+    table.add_column("Name", style="bold", overflow="fold")
+    table.add_column("Region", style="bold magenta", no_wrap=True)
+    table.add_column("Mount point", overflow="fold")
+    table.add_column("Used", justify="right", no_wrap=True)
+    table.add_column("In use", justify="center", no_wrap=True)
 
-    headers = ["NAME", "REGION", "MOUNT POINT", "USED", "IN USE"]
-    table = []
     for fs in filesystems:
-        table.append([
-            fs.get("name", ""),
-            (fs.get("region") or {}).get("name", ""),
-            fs.get("mount_point", ""),
+        table.add_row(
+            escape(str(fs.get("name", ""))),
+            escape(region_of(fs)),
+            escape(str(fs.get("mount_point", ""))),
             human_bytes(fs.get("bytes_used")),
-            "yes" if fs.get("is_in_use") else "no",
-        ])
+            "[green]yes[/green]" if fs.get("is_in_use") else "[dim]no[/dim]",
+        )
 
-    widths = [max(len(str(x)) for x in col) for col in zip(headers, *table)]
-    fmt = "  ".join(f"{{:<{w}}}" for w in widths)
-
-    print(fmt.format(*headers))
-    print(fmt.format(*["-" * w for w in widths]))
-    for row in table:
-        print(fmt.format(*row))
-
-    n_regions = len({row[2] for row in table})
-    print(f"\n{len(table)} file system(s) across {n_regions} region(s).")
+    console.print(table)
 
 
 def main() -> None:
