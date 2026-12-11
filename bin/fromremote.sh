@@ -2,7 +2,6 @@
 #
 # TODO:
 # 1. Make the file system name the second parameter to override the default value of "av-us-south-2".
-# 2. Similar script for moving things in the other direction (from local to remote).
 #
 set -e
 

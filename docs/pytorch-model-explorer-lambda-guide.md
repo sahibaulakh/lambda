@@ -1,4 +1,6 @@
 # Exporting PyTorch Models for Google Model Explorer (Local & Lambda Cloud `lambda-stack-24-04`)
+> Author: Gemini
+
 
 This document captures our complete discussion on exporting PyTorch models to disk for inspection in Google's **AI Edge Model Explorer** (`ai-edge-model-explorer`), setting up ONNX and Model Explorer on Lambda Cloud's **`lambda-stack-24-04`** base image, and connecting the custom virtual environment to Lambda's pre-running JupyterLab server.
 
