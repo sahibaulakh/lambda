@@ -118,7 +118,7 @@ def resolve_filesystem(api_key: str, region: str) -> str:
     return matches[0]
 
 
-def wait_until_active(api_key: str, instance_id: str, timeout_s: int = 900) -> dict:
+def wait_until_active(api_key: str, instance_id: str, timeout_s: int = 1200) -> dict:
     start = time.monotonic()
     progress = Progress(
         TextColumn("  status: [bold]{task.fields[status]}[/bold]"),

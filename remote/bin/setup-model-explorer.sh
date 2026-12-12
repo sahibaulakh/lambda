@@ -23,6 +23,7 @@ fi
 # Installs Model Explorer and its small dependencies (Flask etc.). It does not pull in
 # TensorFlow or PyTorch, and pip leaves already-satisfied system packages alone.
 "$VENV/bin/pip" install --quiet --upgrade pip
+"$VENV/bin/pip" install torch==2.15.0 torchvision torchaudio 
 "$VENV/bin/pip" install --quiet --upgrade "numpy<2" ipykernel onnx onnxscript ai-edge-model-explorer
 
 "$VENV/bin/python" - "$VENV" <<'EOF'
@@ -43,4 +44,4 @@ EOF
 ${VENV}/bin/python -m ipykernel install \
   --user \
   --name model-explorer-venv \
-  --display-name "Python (Lambda Stack + ONNX)"
+  --display-name "Python 2.15 (Lambda Stack + ONNX)"
