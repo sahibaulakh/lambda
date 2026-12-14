@@ -6,11 +6,15 @@
 set -e
 
 if [[ $# -eq 0 ]]; then
-    echo "IP address required."
-    exit 1
+    ip=$(</tmp/last_instance_ip.txt)
+else
+    ip=$1
 fi
+echo "Copying to ${ip}..."
 
-rsync -ravz -e "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-    /Users/sahibaulakh/projects/lambda/remote \
-    ubuntu@${1}:/home/ubuntu/av-us-south-2/
-
+folders=("bin" "models")
+for folder in "${folders[@]}"; do
+    rsync -ravz -e "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
+        /Users/sahibaulakh/projects/lambda/remote/"${folder}"/ \
+        ubuntu@${ip}:/home/ubuntu/atlasvision/"${folder}"/
+done

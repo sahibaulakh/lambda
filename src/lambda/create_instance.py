@@ -3,7 +3,7 @@
 """
 Launch a new instance on Lambda Cloud (lambda.ai).
 
-By default it attaches the file system named "av-<region>" in the chosen
+By default it attaches the file system named "atlasvision" in the chosen
 region, uses the SSH key "Mac", and does not create or attach a firewall
 ruleset.
 
@@ -38,7 +38,7 @@ DEFAULT_INSTANCE_TYPE = "gpu_1x_rtx6000"
 DEFAULT_REGION = "us-south-2"
 DEFAULT_IMAGE = "Lambda Stack 24.04"
 DEFAULT_SSH_KEY = "Mac"
-FILESYSTEM_PREFIX = "av-"
+FILESYSTEM_NAME = "atlasvision"
 
 def notify(title, text):
     """Notification to MacOS. Uses AppleScript to display a notification."""
@@ -97,18 +97,17 @@ def resolve_image_family(api_key: str, image_name: str, region: str) -> str:
 
 
 def resolve_filesystem(api_key: str, region: str) -> str:
-    """Find the file system in `region` named FILESYSTEM_PREFIX...<region>."""
+    """Find the file system in `region` named FILESYSTEM_NAME"""
     filesystems = api("GET", "/file-systems", api_key)
     matches = [
         fs["name"]
         for fs in filesystems
-        if fs.get("name", "").startswith(FILESYSTEM_PREFIX)
-        and fs.get("name", "").endswith(region)
+        if fs.get("name", "") == FILESYSTEM_NAME
         and (fs.get("region") or {}).get("name") == region
     ]
     if not matches:
         raise RuntimeError(
-            f"No file system named '{FILESYSTEM_PREFIX}*{region}' in {region}. "
+            f"No file system named '{FILESYSTEM_NAME}' in {region}. "
             "Use --filesystem NAME or --no-filesystem."
         )
     if len(matches) > 1:
@@ -153,8 +152,8 @@ def main() -> None:
                         help=f"SSH key name (default: {DEFAULT_SSH_KEY})")
     parser.add_argument("-n", "--name", default=None, help="Instance name (optional)")
     fs = parser.add_mutually_exclusive_group()
-    fs.add_argument("-f", "--filesystem", default=None,
-                    help=f"File system to attach (default: {FILESYSTEM_PREFIX}*<region>)")
+    fs.add_argument("-f", "--filesystem", default=FILESYSTEM_NAME,
+                    help=f"File system to attach (default: {FILESYSTEM_NAME})")
     fs.add_argument("--no-filesystem", action="store_true", help="Do not attach a file system")
     parser.add_argument("--wait", action="store_true",
                         help="Wait until the instance is active and print its IP")
@@ -228,7 +227,8 @@ def main() -> None:
             notify("Instance ready", msg)
             print(msg)
             print(f"Ready: ssh ubuntu@{inst['ip']}")
-
+            with open("/tmp/last_instance_ip.txt", "w") as f:
+                f.write(inst["ip"] + "\n")
 
 if __name__ == "__main__":
     main()
