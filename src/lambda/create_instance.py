@@ -3,7 +3,7 @@
 """
 Launch a new instance on Lambda Cloud (lambda.ai).
 
-By default it attaches the file system named "av-*<region>" in the chosen
+By default it attaches the file system named "av-<region>" in the chosen
 region, uses the SSH key "Mac", and does not create or attach a firewall
 ruleset.
 

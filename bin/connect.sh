@@ -7,7 +7,7 @@ if [[ $# -eq 0 ]]; then
     exit 1
 fi
 
-echo "put /Users/sahibaulakh/wandb.env /home/ubuntu/.env" | \
+echo "put /Users/sahibaulakh/lambda.env /home/ubuntu/.env" | \
     sftp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     ubuntu@${1}
 
