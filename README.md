@@ -5,7 +5,7 @@
 ## Files
 | File                                | Description                                            |
 |-------------------------------------|--------------------------------------------------------|
-|`bin/connect.sh`                     | Does a few things: <ol><li>`ssh` to the specified machine</li><li>Copies file `lambda.env` with some API keys to the remote machine.</li><li>Forwards port 8888 on which Jupyter is running, 8080 for model-explorer and 6006 for TensorBoard.</li><li>Stays logged in for further commands over `ssh`</li></ol> |
+|`bin/connect.sh`                     | Does a few things: <ol><li>`ssh` to the specified machine</li><li>Copies file `lambda.env` with some API keys to the remote machine.</li><li>Forwards the following ports:<ul><li>8888 - Jupyter server.</li><li>8080 - Google model-explorer server.</li><li>6006 - TensorBoard.</li></ul></li><li>Stays logged in for further commands over `ssh`</li></ol> |
 |`bin/fromremote.sh`                  | Copies everything in remote filesystem to local        |
 |`bin/toremote.sh`                    | Copies in reverse direction.                           |
 |`src/lambda/available_instances.py`  | List all instances available below a certain price/hour|

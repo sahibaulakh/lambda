@@ -1,8 +1,5 @@
 #!/bin/bash
-#
-# TODO:
-# 1. Make the file system name the second parameter to override the default value of "av-us-south-2".
-#
+
 set -e
 
 if [[ $# -eq 0 ]]; then
