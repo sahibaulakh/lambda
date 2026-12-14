@@ -71,6 +71,7 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
   ai-edge-model-explorer \
   numpy \
   datasets \
+  tiktoken \
   tensorboard \
   "$JUPYTERLAB_SPEC"
 
