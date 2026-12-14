@@ -36,9 +36,21 @@ BASE_URL = "https://cloud.lambda.ai/api/v1"
 
 DEFAULT_INSTANCE_TYPE = "gpu_1x_rtx6000"
 DEFAULT_REGION = "us-south-2"
-DEFAULT_IMAGE = "Lambda Stack 24.04"
+DEFAULT_IMAGE = "GPU Base 24.04"
 DEFAULT_SSH_KEY = "Mac"
 FILESYSTEM_NAME = "atlasvision"
+
+SETUP_SCRIPT = "/home/ubuntu/atlasvision/bin/setup_pytorch_env.sh"
+SETUP_STDOUT = "/tmp/setup.out"
+SETUP_STDERR = "/tmp/setup.err"
+
+# cloud-init runs this once, as root, on the instance's first boot. The setup
+# script refuses to run as root and installs into $HOME, so it is run as the
+# "ubuntu" user with that user's HOME.
+USER_DATA = f"""#cloud-config
+runcmd:
+  - sudo -u ubuntu -H bash {SETUP_SCRIPT} >{SETUP_STDOUT} 2>{SETUP_STDERR}
+"""
 
 def notify(title, text):
     """Notification to MacOS. Uses AppleScript to display a notification."""
@@ -186,6 +198,7 @@ def main() -> None:
         "instance_type_name": args.instance_type,
         "ssh_key_names": [args.ssh_key],
         "image": {"family": family},
+        "user_data": USER_DATA,
     }
     if filesystem:
         payload["file_system_names"] = [filesystem]
@@ -201,6 +214,7 @@ def main() -> None:
     table.add_row("SSH key", escape(args.ssh_key))
     table.add_row("File system", escape(filesystem) if filesystem else "[dim]-[/dim]")
     table.add_row("Name", escape(args.name) if args.name else "[dim]-[/dim]")
+    table.add_row("User data", escape(USER_DATA.strip()))
     Console().print(table)
     launched_at = datetime.datetime.today()
 
