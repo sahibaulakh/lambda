@@ -34,8 +34,8 @@ import datetime
 
 BASE_URL = "https://cloud.lambda.ai/api/v1"
 
-DEFAULT_INSTANCE_TYPE = "gpu_1x_rtx6000"
-DEFAULT_REGION = "us-south-2"
+DEFAULT_INSTANCE_TYPE = "gpu_1x_a100_sxm4"
+DEFAULT_REGION = "us-east-1"
 DEFAULT_IMAGE = "GPU Base 24.04"
 DEFAULT_SSH_KEY = "Mac"
 FILESYSTEM_NAME = "atlasvision"

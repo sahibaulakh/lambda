@@ -169,3 +169,10 @@ then open this address in your browser:
 To stop Jupyter:         $jupyter server stop $JUPYTER_PORT
 To use the environment:  source $VENV_DIR/bin/activate
 EOF
+
+cat << 'EOF' >> ~/.bashrc
+alias ..='cd ..'
+alias cls='clear'
+alias av='pushd ~/atlasvision > /dev/null'
+alias c='pushd ~/atlasvision/code > /dev/null'
+EOF
