@@ -1,7 +1,5 @@
 # Tools to work with the lambda.com web site
 
-1. Must select "Python (Lambda Stack + ONNX)" kernel in PyCharm for things to work!
-
 ## Files
 | File                                | Description                                            |
 |-------------------------------------|--------------------------------------------------------|
