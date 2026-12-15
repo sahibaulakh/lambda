@@ -119,8 +119,8 @@ def main() -> None:
         description="List available Lambda Cloud instances under a max hourly price."
     )
     parser.add_argument(
-        "max_price", nargs="?", type=float, default=2.0,
-        help="Maximum price in USD per hour (default: 2.00)",
+        "max_price", nargs="?", type=float, default=20.0,
+        help="Maximum price in USD per hour (default: 20.00)",
     )
     args = parser.parse_args()
 
