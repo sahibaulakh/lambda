@@ -73,6 +73,7 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
   datasets \
   tiktoken \
   tensorboard \
+  ipywidgets \
   "$JUPYTERLAB_SPEC"
 
 # ---------------------------------------------------------------------------
@@ -175,4 +176,11 @@ alias ..='cd ..'
 alias cls='clear'
 alias av='pushd ~/atlasvision > /dev/null'
 alias c='pushd ~/atlasvision/code > /dev/null'
+
+alias l='eza -l'
+alias ll='eza -l -a'
+alias ls=eza
 EOF
+
+sudo apt update && sudo apt install -y eza
+
