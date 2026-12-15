@@ -183,4 +183,4 @@ alias ls=eza
 alias cat='batcat -p'
 EOF
 
-sudo apt update && sudo apt install -y eza bat
+sudo apt update && sudo apt install -y eza bat fd-find
