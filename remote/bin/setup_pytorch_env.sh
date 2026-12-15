@@ -180,7 +180,7 @@ alias c='pushd ~/atlasvision/code > /dev/null'
 alias l='eza -l'
 alias ll='eza -l -a'
 alias ls=eza
+alias cat='batcat -p'
 EOF
 
-sudo apt update && sudo apt install -y eza
-
+sudo apt update && sudo apt install -y eza bat
