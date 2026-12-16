@@ -1,5 +1,7 @@
 # Tools to work with the lambda.com web site
 
+1. All this code was generated with Claude Code and then modified a little bit.
+
 ## Files
 | File                                | Description                                            |
 |-------------------------------------|--------------------------------------------------------|

@@ -169,6 +169,8 @@ then open this address in your browser:
 
 To stop Jupyter:         $jupyter server stop $JUPYTER_PORT
 To use the environment:  source $VENV_DIR/bin/activate
+
+
 EOF
 
 cat << 'EOF' >> ~/.bashrc
@@ -183,4 +185,4 @@ alias ls=eza
 alias cat='batcat -p'
 EOF
 
-sudo apt update && sudo apt install -y eza bat fd-find
+sudo apt-get update && sudo apt-get install -y eza bat fd-find
