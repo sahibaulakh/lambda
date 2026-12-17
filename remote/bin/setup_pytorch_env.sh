@@ -188,3 +188,5 @@ alias cat='batcat -p'
 EOF
 
 sudo apt-get update && sudo apt-get install -y eza bat fd-find
+
+echo "ALL DONE!"
