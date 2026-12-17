@@ -23,6 +23,7 @@ import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
@@ -39,6 +40,7 @@ DEFAULT_REGION = "us-east-1"
 DEFAULT_IMAGE = "GPU Base 24.04"
 DEFAULT_SSH_KEY = "Mac"
 FILESYSTEM_NAME = "atlasvision"
+READY_SONG = Path(__file__).resolve().parent / "beethoven5.mp3"
 
 SETUP_SCRIPT = "/home/ubuntu/atlasvision/bin/setup_pytorch_env.sh"
 SETUP_STDOUT = "/tmp/setup.out"
@@ -55,6 +57,15 @@ runcmd:
 def notify(title, text):
     """Notification to MacOS. Uses AppleScript to display a notification."""
     subprocess.run(["osascript", "-e", f'display notification "{text}" with title "{title}"'])
+
+
+def play_song(path, seconds=30):
+    """Play the first `seconds` of an audio file in the background (macOS)."""
+    subprocess.Popen(
+        ["afplay", "-t", str(seconds), str(path)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
 
 
 def timeToStr(startTime, endTime):
@@ -243,6 +254,7 @@ def main() -> None:
             print(f"Ready: ssh ubuntu@{inst['ip']}")
             with open("/tmp/last_instance_ip.txt", "w") as f:
                 f.write(inst["ip"] + "\n")
+        play_song(READY_SONG)
 
 if __name__ == "__main__":
     main()
