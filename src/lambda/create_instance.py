@@ -34,7 +34,7 @@ import datetime
 
 BASE_URL = "https://cloud.lambda.ai/api/v1"
 
-DEFAULT_INSTANCE_TYPE = "gpu_1x_a100_sxm4"
+DEFAULT_INSTANCE_TYPE = "gpu_1x_a10"
 DEFAULT_REGION = "us-east-1"
 DEFAULT_IMAGE = "GPU Base 24.04"
 DEFAULT_SSH_KEY = "Mac"
@@ -167,8 +167,8 @@ def main() -> None:
     fs.add_argument("-f", "--filesystem", default=FILESYSTEM_NAME,
                     help=f"File system to attach (default: {FILESYSTEM_NAME})")
     fs.add_argument("--no-filesystem", action="store_true", help="Do not attach a file system")
-    parser.add_argument("--wait", action="store_true",
-                        help="Wait until the instance is active and print its IP")
+    parser.add_argument("--nowait", action="store_true",
+                        help="Do not wait until the instance is active.")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print the launch request without launching")
     args = parser.parse_args()
@@ -230,7 +230,7 @@ def main() -> None:
     ids = result.get("instance_ids", [])
     print(f"\nLaunched {len(ids)} instance(s): {', '.join(ids)}")
 
-    if args.wait:
+    if not args.nowait:
         for instance_id in ids:
             print(f"\nWaiting for {instance_id} ...")
             try:
