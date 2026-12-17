@@ -74,6 +74,7 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
   tiktoken \
   tensorboard \
   ipywidgets \
+  ultralytics-thop \
   "$JUPYTERLAB_SPEC"
 
 # ---------------------------------------------------------------------------
