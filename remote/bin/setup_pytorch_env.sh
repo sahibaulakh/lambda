@@ -65,6 +65,7 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
 "$VENV_DIR/bin/python" -m pip install \
   "torch==$TORCH_VERSION" \
   "torchvision==$TORCHVISION_VERSION" \
+  matplotlib \
   python-dotenv \
   onnx \
   onnxscript \
