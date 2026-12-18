@@ -62,9 +62,13 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
 # ---------------------------------------------------------------------------
 # One pip run, so every package is resolved against the pinned torch. On Linux
 # the torch wheel from PyPI is the CUDA build and brings its own CUDA libraries.
+#
+# Tensorflow is being installed without CUDA support so there are no conflicts with
+# the PyTorch install (you need "pip install tensorflow[and-cuda]" to bring in cuda support).
 "$VENV_DIR/bin/python" -m pip install \
   "torch==$TORCH_VERSION" \
   "torchvision==$TORCHVISION_VERSION" \
+  tensorflow \
   matplotlib \
   python-dotenv \
   onnx \
