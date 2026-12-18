@@ -179,6 +179,28 @@ To use the environment:  source $VENV_DIR/bin/activate
 
 EOF
 
+# ---------------------------------------------------------------------------
+log "Starting TensorBoard on port 6006"
+# ---------------------------------------------------------------------------
+tensorboard="$VENV_DIR/bin/tensorboard"
+
+# Stop the server left by an earlier run of this script, if there is one, so
+# port 6006 is free.
+pkill -f "$tensorboard" || true
+
+# Like Jupyter, it listens on localhost only and is reached through an SSH
+# tunnel. nohup keeps it running after you log out.
+nohup "$tensorboard" \
+  --logdir /home/ubuntu/runs \
+  --port 6006 \
+  >/tmp/tensorboard.out 2>/tmp/tensorboard.err </dev/null &
+echo "TensorBoard is running (PID $!, output in /tmp/tensorboard.out and /tmp/tensorboard.err)."
+
+echo """
+
+Setting up some aliases in ~/.bashrc...
+
+"""
 cat << 'EOF' >> ~/.bashrc
 alias ..='cd ..'
 alias cls='clear'
@@ -191,6 +213,21 @@ alias ls=eza
 alias cat='batcat -p'
 EOF
 
+echo """
+
+Installing some useful command-line tools...
+
+"""
 sudo apt-get update && sudo apt-get install -y eza bat fd-find
 
-echo "ALL DONE!"
+echo """
+
+Installing uv...
+
+"""
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# echo "source $HOME/.local/bin/env" >> ~/.bashrc
+
+echo """
+
+ALL DONE!"""
