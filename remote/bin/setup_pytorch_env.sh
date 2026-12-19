@@ -210,6 +210,7 @@ alias ..='cd ..'
 alias cls='clear'
 alias av='pushd ~/atlasvision > /dev/null'
 alias c='pushd ~/atlasvision/code > /dev/null'
+alias d='pushd ~/atlasvision/data > /dev/null'
 
 alias l='eza -l'
 alias ll='eza -l -a'

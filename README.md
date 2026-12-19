@@ -1,6 +1,15 @@
 # Tools to work with the lambda.com web site
 
 1. All this code was generated with Claude Code and then modified a little bit.
+2. Use the following command to download Gutenberg data set:
+```
+rsync -avzm \
+  --include="*/" \
+  --exclude="*/old/*" \
+  --include="*.txt" \
+  --exclude="*" \
+  rsync.ibiblio.org::gutenberg ./gutenberg_txt/
+```
 
 ## Files
 | File                                | Description                                            |
