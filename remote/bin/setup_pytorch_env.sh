@@ -63,8 +63,11 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
 # One pip run, so every package is resolved against the pinned torch. On Linux
 # the torch wheel from PyPI is the CUDA build and brings its own CUDA libraries.
 #
-# Tensorflow is being installed without CUDA support so there are no conflicts with
-# the PyTorch install (you need "pip install tensorflow[and-cuda]" to bring in cuda support).
+# 1. Tensorflow is being installed without CUDA support so there are no conflicts 
+#    with the PyTorch install (you need "pip install tensorflow[and-cuda]" to 
+#    bring in cuda support).
+# 2. The "tokenizers" package is pinned to 0.21.2 because the latest version 
+#    has a bug that causes it to fail with Raschka code. 
 "$VENV_DIR/bin/python" -m pip install \
   "torch==$TORCH_VERSION" \
   "torchvision==$TORCHVISION_VERSION" \
@@ -76,6 +79,7 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
   ai-edge-model-explorer \
   numpy \
   datasets \
+  "tokenizers==0.21.2" \
   tiktoken \
   tensorboard \
   ipywidgets \
