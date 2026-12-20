@@ -27,7 +27,7 @@ if lsof -nP -iTCP:${JUPYTER_PORT} -sTCP:LISTEN >/dev/null; then
         ubuntu@${ip} \
         "exec bash -l"
 else
-    echo "Port ${JUPYTER_PORT} is free, forwarding ports."
+    echo "Port ${JUPYTER_PORT} is free, forwarding ports..."
 
     ssh -t -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
         -L ${JUPYTER_PORT}:localhost:${JUPYTER_PORT} \
