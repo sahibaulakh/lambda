@@ -9,6 +9,9 @@ else
 fi
 echo "Connecting to ${ip}..."
 
+# Copy the local ~/lambda.env file to the remote ~/.env file.
+#
+# This file should have WANDB_API_KEY and HF_TOKEN in it.
 echo "put /Users/sahibaulakh/lambda.env /home/ubuntu/.env" | \
     sftp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     ubuntu@${ip}
