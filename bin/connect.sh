@@ -3,7 +3,12 @@
 set -e
 
 if [[ $# -eq 0 ]]; then
-    ip=$(</tmp/last_instance_ip.txt)
+    if [[ -f /tmp/last_instance_ip.txt ]]; then
+        ip=$(</tmp/last_instance_ip.txt)
+    else
+        echo "Error: /tmp/last_instance_ip.txt not found and no IP provided."
+        exit 1
+    fi
 else
     ip=$1
 fi
