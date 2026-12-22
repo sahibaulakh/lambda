@@ -200,11 +200,9 @@ nohup "$tensorboard" \
   >/tmp/tensorboard.out 2>/tmp/tensorboard.err </dev/null &
 echo "TensorBoard is running (PID $!, output in /tmp/tensorboard.out and /tmp/tensorboard.err)."
 
-echo """
-
-Setting up some aliases in ~/.bashrc...
-
-"""
+# ---------------------------------------------------------------------------
+log "Setting up some aliases in ~/.bashrc..."
+# ---------------------------------------------------------------------------
 cat << 'EOF' >> ~/.bashrc
 alias ..='cd ..'
 alias cls='clear'
@@ -218,28 +216,22 @@ alias ls=eza
 alias cat='batcat -p'
 EOF
 
-echo """
-
-Installing some useful command-line tools...
-
-"""
+# ---------------------------------------------------------------------------
+log "Installing some useful command-line tools..."
+# ---------------------------------------------------------------------------
 sudo apt-get update && sudo apt-get install -y eza bat fd-find
 
-echo """
-
-Installing uv...
-
-"""
+# ---------------------------------------------------------------------------
+log "Installing uv..."
+# ---------------------------------------------------------------------------
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-echo """
-
-Installing Claude...
-
-"""
+# ---------------------------------------------------------------------------
+log "Installing Claude..."
+# ---------------------------------------------------------------------------
 curl -fsSL https://claude.ai/install.sh | bash
+log "You can login to Claude by giving: claude auth login"
 
-echo """
-You can login to Claude by giving: claude auth login
-
-ALL DONE!"""
+# ---------------------------------------------------------------------------
+log "ALL DONE!"
+# ---------------------------------------------------------------------------
