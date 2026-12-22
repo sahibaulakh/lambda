@@ -2,17 +2,19 @@
 
 set -e
 
+log() { printf '\n==> %s\n' "$*"; }
+die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
+
 if [[ $# -eq 0 ]]; then
     if [[ -f /tmp/last_instance_ip.txt ]]; then
         ip=$(</tmp/last_instance_ip.txt)
     else
-        echo "Error: /tmp/last_instance_ip.txt not found and no IP provided."
-        exit 1
+        die "/tmp/last_instance_ip.txt not found and no IP provided."
     fi
 else
     ip=$1
 fi
-echo "Connecting to ${ip}..."
+log "Connecting to ${ip}..."
 
 # Copy the local ~/lambda.env file to the remote ~/.env file.
 #
@@ -26,13 +28,13 @@ export MODEL_EXPLORER_PORT=8080
 export TENSORBOARD_PORT=6006
 
 if lsof -nP -iTCP:${JUPYTER_PORT} -sTCP:LISTEN >/dev/null; then
-    echo "Port ${JUPYTER_PORT} is in use, skipping port forwardning..."
+    log "Port ${JUPYTER_PORT} is in use, skipping port forwardning..."
 
     ssh -t -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
         ubuntu@${ip} \
         "exec bash -l"
 else
-    echo "Port ${JUPYTER_PORT} is free, forwarding ports..."
+    log "Port ${JUPYTER_PORT} is free, forwarding ports..."
 
     ssh -t -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
         -L ${JUPYTER_PORT}:localhost:${JUPYTER_PORT} \
