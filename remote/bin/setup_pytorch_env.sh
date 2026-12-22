@@ -231,8 +231,15 @@ Installing uv...
 
 """
 curl -LsSf https://astral.sh/uv/install.sh | sh
-# echo "source $HOME/.local/bin/env" >> ~/.bashrc
 
 echo """
+
+Installing Claude...
+
+"""
+curl -fsSL https://claude.ai/install.sh | bash
+
+echo """
+You can login to Claude by giving: claude auth login
 
 ALL DONE!"""
