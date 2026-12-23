@@ -82,6 +82,8 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
   numpy \
   datasets \
   transformers \
+  accelerate \
+  bitsandbytes \
   "tokenizers==0.21.2" \
   tiktoken \
   tensorboard \
