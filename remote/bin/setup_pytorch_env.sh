@@ -19,10 +19,12 @@ JUPYTER_PORT="${JUPYTER_PORT:-8888}"
 JUPYTER_ROOT="${JUPYTER_ROOT:-$HOME}"
 JUPYTER_LOG="${JUPYTER_LOG:-$HOME/jupyter.log}"
 
-TORCH_VERSION="2.15.0"
-# The torchvision release published alongside torch 2.15.0.
+TORCH_VERSION="2.16.0"
+# No torchvision release came out with torch 2.16.0. torchvision 0.29 is ABI
+# stable against torch 2.14 and later, and 0.29.2 is its newest release.
 TORCHVISION_VERSION="0.29.2"
-# torch 2.15.0 is only built against CUDA 13, which needs driver 580 or newer.
+# The torch 2.16.0 wheel on PyPI is built against CUDA 13.2, like 2.15.0, and
+# CUDA 13 needs driver 580 or newer.
 MIN_NVIDIA_DRIVER=580
 # 4.7.0 was published on 2026-12-14; 4.6 is the settled release line.
 JUPYTERLAB_SPEC="jupyterlab>=4.6,<4.7"
@@ -79,6 +81,7 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
   ai-edge-model-explorer \
   numpy \
   datasets \
+  transformers \
   "tokenizers==0.21.2" \
   tiktoken \
   tensorboard \
