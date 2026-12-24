@@ -69,8 +69,8 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
 #    with the PyTorch install (you need "pip install tensorflow[and-cuda]" to 
 #    bring in cuda support).
 # 2. For Raschka code: 
-#    - Pin "tokenizers" to 0.21.2 because the latest version 
-#      has a bug that causes it to fail with Raschka code. 
+#    - Pin "tokenizers" to 0.21.2 because the latest version has a bug that causes 
+#      it to fail with Raschka code. 
 #    - This will cause transformers to be 4.55.4 which causes other problems.
 # 3. For non-Raschka code, the latest versions of tokenizers and transformers are used.
 "$VENV_DIR/bin/python" -m pip install \
