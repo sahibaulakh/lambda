@@ -78,6 +78,7 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
   "torchvision==$TORCHVISION_VERSION" \
   tensorflow \
   matplotlib \
+  seaborn \
   python-dotenv \
   onnx \
   onnxscript \
@@ -92,6 +93,9 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
   tensorboard \
   ipywidgets \
   ultralytics-thop \
+  scikit-learn \
+  nvitop \
+  gpustat \
   "$JUPYTERLAB_SPEC"
 
 # ---------------------------------------------------------------------------
@@ -227,7 +231,7 @@ EOF
 # ---------------------------------------------------------------------------
 log "Installing some useful command-line tools..."
 # ---------------------------------------------------------------------------
-sudo apt-get update && sudo apt-get install -y eza bat fd-find
+sudo apt-get update && sudo apt-get install -y eza bat fd-find nvtop btop
 
 # ---------------------------------------------------------------------------
 log "Installing uv..."
