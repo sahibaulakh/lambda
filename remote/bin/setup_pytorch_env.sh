@@ -244,5 +244,11 @@ log "Installing Claude..."
 curl -fsSL https://claude.ai/install.sh | bash
 
 # ---------------------------------------------------------------------------
+log "Installing mdcat..."
+# ---------------------------------------------------------------------------
+# The installer sits next to this script; toremote.sh copies both.
+bash "$(dirname "${BASH_SOURCE[0]}")/install_mdcat.sh"
+
+# ---------------------------------------------------------------------------
 log "ALL DONE!"
 # ---------------------------------------------------------------------------

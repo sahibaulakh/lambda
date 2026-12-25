@@ -23,6 +23,7 @@ rsync -avzm \
 |`src/lambda/my_filesystems.py`       | List active filesystems that I am paying for.          |        
 |`src/lambda/create_instance.py`      | Create a new instance on lambda.com.                   |
 |`remote/bin/setup_pytorch_env.sh`    | Script to set up PyTorch and other packages. This gets run automatically when the instance is created.|
+|`remote/bin/install_mdcat.sh`        | Installs the `mdcat` Markdown viewer. Run by `setup_pytorch_env.sh` at the end.|
 |`remote/bin/list.sh`                 | List Jupyter server details on the remote machine.     |
 
 
