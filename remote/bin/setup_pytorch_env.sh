@@ -48,6 +48,8 @@ alias l='eza -l'
 alias ll='eza -l -a'
 alias ls=eza
 alias cat='batcat -p'
+alias md='mdcat -p'
+
 EOF
 
 # ---------------------------------------------------------------------------
