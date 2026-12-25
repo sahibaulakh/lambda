@@ -35,6 +35,22 @@ die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 [[ $EUID -ne 0 ]] || die "Run this as the ubuntu user, not as root. It calls sudo itself where needed."
 
 # ---------------------------------------------------------------------------
+log "Setting up some aliases in ~/.bashrc..."
+# ---------------------------------------------------------------------------
+cat << 'EOF' >> ~/.bashrc
+alias ..='cd ..'
+alias cls='clear'
+alias av='pushd ~/atlasvision > /dev/null'
+alias c='pushd ~/atlasvision/code > /dev/null'
+alias d='pushd ~/atlasvision/data > /dev/null'
+
+alias l='eza -l'
+alias ll='eza -l -a'
+alias ls=eza
+alias cat='batcat -p'
+EOF
+
+# ---------------------------------------------------------------------------
 log "Checking the NVIDIA driver"
 # ---------------------------------------------------------------------------
 # Done first so an unusable driver is reported before several GB are downloaded.
@@ -213,22 +229,6 @@ nohup "$tensorboard" \
 echo "TensorBoard is running (PID $!, output in /tmp/tensorboard.out and /tmp/tensorboard.err)."
 
 # ---------------------------------------------------------------------------
-log "Setting up some aliases in ~/.bashrc..."
-# ---------------------------------------------------------------------------
-cat << 'EOF' >> ~/.bashrc
-alias ..='cd ..'
-alias cls='clear'
-alias av='pushd ~/atlasvision > /dev/null'
-alias c='pushd ~/atlasvision/code > /dev/null'
-alias d='pushd ~/atlasvision/data > /dev/null'
-
-alias l='eza -l'
-alias ll='eza -l -a'
-alias ls=eza
-alias cat='batcat -p'
-EOF
-
-# ---------------------------------------------------------------------------
 log "Installing some useful command-line tools..."
 # ---------------------------------------------------------------------------
 sudo apt-get update && sudo apt-get install -y eza bat fd-find nvtop btop
@@ -242,7 +242,6 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 log "Installing Claude..."
 # ---------------------------------------------------------------------------
 curl -fsSL https://claude.ai/install.sh | bash
-log "You can login to Claude by giving: claude auth login"
 
 # ---------------------------------------------------------------------------
 log "ALL DONE!"
