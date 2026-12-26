@@ -112,6 +112,7 @@ log "Installing PyTorch $TORCH_VERSION and the other packages"
   ipywidgets \
   ultralytics-thop \
   scikit-learn \
+  scikit-image \
   nvitop \
   gpustat \
   "$JUPYTERLAB_SPEC"
@@ -248,7 +249,6 @@ curl -fsSL https://claude.ai/install.sh | bash
 # ---------------------------------------------------------------------------
 log "Installing mdcat..."
 # ---------------------------------------------------------------------------
-# The installer sits next to this script; toremote.sh copies both.
 bash "$(dirname "${BASH_SOURCE[0]}")/install_mdcat.sh"
 
 # ---------------------------------------------------------------------------

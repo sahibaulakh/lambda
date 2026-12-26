@@ -16,7 +16,7 @@ else
 fi
 log "Copying from ${ip}..."
 
-folders=("bin" "models")
+folders=("bin" "docs")
 for folder in "${folders[@]}"; do
     rsync -ravz -e "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
         ubuntu@${ip}:/home/ubuntu/atlasvision/"${folder}"/ \

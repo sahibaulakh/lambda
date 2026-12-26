@@ -16,7 +16,7 @@ else
 fi
 log "Copying to ${ip}..."
 
-folders=("bin" "models")
+folders=("bin" "docs")
 for folder in "${folders[@]}"; do
     rsync -ravz -e "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
         /Users/sahibaulakh/projects/lambda/remote/"${folder}"/ \
