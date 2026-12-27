@@ -42,17 +42,9 @@ DEFAULT_SSH_KEY = "Mac"
 FILESYSTEM_NAME = "atlasvision"
 READY_SONG = Path(__file__).resolve().parent / "beethoven5.mp3"
 
-SETUP_SCRIPT = "/home/ubuntu/atlasvision/bin/setup_pytorch_env.sh"
+SETUP_SCRIPT = "/home/ubuntu/atlasvision/bin/setup_env.sh"
 SETUP_STDOUT = "/tmp/setup.out"
 SETUP_STDERR = "/tmp/setup.err"
-
-# cloud-init runs this once, as root, on the instance's first boot. The setup
-# script refuses to run as root and installs into $HOME, so it is run as the
-# "ubuntu" user with that user's HOME.
-USER_DATA = f"""#cloud-config
-runcmd:
-  - sudo -u ubuntu -H bash {SETUP_SCRIPT} >{SETUP_STDOUT} 2>{SETUP_STDERR}
-"""
 
 def notify(title, text):
     """Notification to MacOS. Uses AppleScript to display a notification."""
@@ -174,6 +166,7 @@ def main() -> None:
     parser.add_argument("-k", "--ssh-key", default=DEFAULT_SSH_KEY,
                         help=f"SSH key name (default: {DEFAULT_SSH_KEY})")
     parser.add_argument("-n", "--name", default=None, help="Instance name (optional)")
+    parser.add_argument("-e", "--env", default=None, help="Environment name")
     fs = parser.add_mutually_exclusive_group()
     fs.add_argument("-f", "--filesystem", default=FILESYSTEM_NAME,
                     help=f"File system to attach (default: {FILESYSTEM_NAME})")
@@ -187,6 +180,19 @@ def main() -> None:
     # Assign name if not provided
     if not args.name:
         args.name = f"av_{args.instance_type}"
+
+    # Check environment name
+    if not args.env:
+        sys.exit("""Environment name is required and must be "pytorch" or "tensorflow".""")
+    if args.env != "pytorch" and args.env != "tensorflow":
+        sys.exit("Invalid environment name specified.")
+    # cloud-init runs this once, as root, on the instance's first boot. The setup
+    # script refuses to run as root and installs into $HOME, so it is run as the
+    # "ubuntu" user with that user's HOME.
+    USER_DATA = f"""#cloud-config
+    runcmd:
+    - sudo -u ubuntu -H bash {SETUP_SCRIPT} {args.env} >{SETUP_STDOUT} 2>{SETUP_STDERR}
+    """
 
     # python-dotenv does not expand "~", so expand it explicitly.
     load_dotenv(os.path.expanduser("~/.env"))
