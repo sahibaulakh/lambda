@@ -166,7 +166,8 @@ def main() -> None:
     parser.add_argument("-k", "--ssh-key", default=DEFAULT_SSH_KEY,
                         help=f"SSH key name (default: {DEFAULT_SSH_KEY})")
     parser.add_argument("-n", "--name", default=None, help="Instance name (optional)")
-    parser.add_argument("-e", "--env", default=None, help="Environment name")
+    parser.add_argument("-e", "--env", choices=["pytorch","tensorflow"], default="pytorch", 
+                        help="Environment name (default: %(default)s)")
     fs = parser.add_mutually_exclusive_group()
     fs.add_argument("-f", "--filesystem", default=FILESYSTEM_NAME,
                     help=f"File system to attach (default: {FILESYSTEM_NAME})")
@@ -181,11 +182,6 @@ def main() -> None:
     if not args.name:
         args.name = f"av_{args.instance_type}"
 
-    # Check environment name
-    if not args.env:
-        sys.exit("""Environment name is required and must be "pytorch" or "tensorflow".""")
-    if args.env != "pytorch" and args.env != "tensorflow":
-        sys.exit("Invalid environment name specified.")
     # cloud-init runs this once, as root, on the instance's first boot. The setup
     # script refuses to run as root and installs into $HOME, so it is run as the
     # "ubuntu" user with that user's HOME.
@@ -231,6 +227,7 @@ def main() -> None:
     table.add_row("SSH key", escape(args.ssh_key))
     table.add_row("File system", escape(filesystem) if filesystem else "[dim]-[/dim]")
     table.add_row("Name", escape(args.name) if args.name else "[dim]-[/dim]")
+    table.add_row("Environment", escape(args.env))
     table.add_row("User data", escape(USER_DATA.strip()))
     Console().print(table)
     launched_at = datetime.datetime.today()
